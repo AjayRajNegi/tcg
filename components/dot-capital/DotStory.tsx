@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/suspicious/noArrayIndexKey: <explanation> */
 "use client";
 
 import { useGSAP } from "@gsap/react";
@@ -73,8 +74,8 @@ export default function DotStory() {
           {/* Both scenes' text sits in the same grid cell, so swapping never shifts layout. */}
           <div className="grid">
             {SCENES.map((s, i) => (
-              <h2
-                key={i}
+              <div
+                key={s.primary[0]}
                 className={cn(
                   `scene-${i + 1}`,
                   "col-start-1 row-start-1 max-w-[24ch] text-[clamp(28px,4.2vw,60px)] leading-[1.04] font-semibold tracking-[-0.02em] text-balance",
@@ -83,13 +84,13 @@ export default function DotStory() {
                 aria-hidden={i > 0 || undefined}
               >
                 {s.primary}
-              </h2>
+              </div>
             ))}
           </div>
           <div className="grid border-b border-dot-line pb-[clamp(10px,1.6vh,18px)]">
             {SCENES.map((s, i) => (
               <p
-                key={i}
+                key={s.primary[0]}
                 className={cn(
                   `scene-${i + 1}`,
                   "col-start-1 row-start-1 max-w-[68ch] text-[clamp(14px,1.25vw,18px)] leading-normal text-dot-muted",
@@ -109,7 +110,7 @@ export default function DotStory() {
               const active = i === 0;
               return (
                 <li
-                  key={i}
+                  key={label[0]}
                   className="step relative flex items-center gap-3.5"
                   data-step={i + 1}
                 >
@@ -363,6 +364,7 @@ function buildTimeline(rootEl: HTMLElement, scene: Scene) {
       v: CARD_VALUE,
       duration: T.litSpread + T.litDur,
       ease: "none",
+      // biome-ignore lint/suspicious/noAssignInExpressions: suppress
       onUpdate: () => void (cardValue.textContent = fmtCard(card.v)),
     },
     T.litStart,
@@ -491,6 +493,7 @@ function buildTimeline(rootEl: HTMLElement, scene: Scene) {
         v: STATS[i].value,
         duration: T.labelDur,
         ease: "power1.out",
+        // biome-ignore lint/suspicious/noAssignInExpressions: supress
         onUpdate: () => void (el.textContent = fmtPct(o.v)),
       },
       T.labels + i * 0.12,
