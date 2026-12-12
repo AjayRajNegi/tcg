@@ -402,7 +402,11 @@ export default function GlobeSection() {
       </div>
 
       {/* Scene 3 cards: each one rises and covers the last */}
-      <div className="pointer-events-none absolute inset-0 z-20 flex items-end p-4 pb-20 md:items-center md:justify-end md:p-12">
+      <section
+        id="overview-section"
+        data-toc="India Climate Overview"
+        className="pointer-events-none absolute inset-0 z-20 flex items-end p-4 pb-20 md:items-center md:justify-end md:p-12"
+      >
         <div className="relative h-[min(58%,34rem)] w-full md:h-[78%] md:w-[38%] md:max-w-xl">
           {CARDS.map((card, i) => (
             <div
@@ -443,7 +447,7 @@ export default function GlobeSection() {
             </div>
           ))}
         </div>
-      </div>
+      </section>
     </section>
   );
 }

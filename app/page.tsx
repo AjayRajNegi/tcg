@@ -1,3 +1,4 @@
+import DotStory from "@/components/dot-capital/DotStory";
 import GlobeSection from "@/components/globe/globe-section";
 import IntroLoader from "@/components/intro-loader";
 
@@ -6,6 +7,11 @@ export default function Home() {
     <>
       <IntroLoader />
       <GlobeSection />
+      <DotStory />
+      <section className="h-svh"></section>
+      <section className="h-svh"></section>
+      <section className="h-svh"></section>
+      <section className="h-svh"></section>
       <section
         className="min-h-screen bg-blue-300"
         id="hero-section"
