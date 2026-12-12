@@ -4,7 +4,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useMemo, useRef } from "react";
+import { type CSSProperties, useMemo, useRef } from "react";
 import { CARD_CAPTION, SCENES, STEPS } from "@/lib/content";
 import {
   buildScene,
@@ -113,29 +113,19 @@ export default function DotStory() {
                   className="step relative flex items-center gap-3.5"
                   data-step={i + 1}
                 >
-                  <span className="relative grid size-(--dot) flex-none place-items-center">
-                    <span
-                      className={cn(
-                        "ring-dashed absolute inset-0 rounded-full bg-primary text-secondary",
-                        // active ? "opacity-0" : "opacity-60",
-                      )}
-                    />
-                    <span
-                      className={cn("ring-solid absolute inset-0 rounded-full")}
-                    />
-                    <span
-                      className={cn(
-                        "step-num relative text-[15px] font-semibold story-sm:text-[13px]",
-                        active ? "text-secondary" : "text-muted-foreground",
-                      )}
-                    >
-                      {i + 1}
-                    </span>
+                  {/* Active: opacity 100. Inactive: dimmed. The timeline swaps them. */}
+                  <span
+                    className={cn(
+                      "step-dot grid size-(--dot) flex-none place-items-center rounded-full bg-primary text-[15px] font-semibold text-secondary story-sm:text-[13px]",
+                      !active && "opacity-40",
+                    )}
+                  >
+                    {i + 1}
                   </span>
                   <span
                     className={cn(
-                      "step-label flex min-h-(--dot) flex-1 items-center rounded-lg px-4 py-2 text-base story-sm:px-3 story-sm:py-1.5 bg-secondary",
-                      active ? "text-foreground" : "text-muted-foreground",
+                      "step-label flex min-h-(--dot) flex-1 items-center rounded-lg bg-secondary px-4 py-2 text-base text-foreground story-sm:px-3 story-sm:py-1.5",
+                      !active && "opacity-40",
                     )}
                   >
                     {label}
@@ -153,9 +143,10 @@ export default function DotStory() {
             })}
           </ol>
 
-          <div className="flex min-h-0 min-w-0 overflow-hidden bg-foreground rounded-lg">
-            <SceneSvg scene={scenes.wide} />
-            <SceneSvg scene={scenes.tall} />
+          {/* Size container: each scene box fits inside it at its viewBox ratio. */}
+          <div className="grid min-h-0 min-w-0 place-items-center overflow-hidden rounded-lg bg-foreground [container-type:size]">
+            <SceneView scene={scenes.wide} />
+            <SceneView scene={scenes.tall} />
           </div>
         </div>
       </div>
@@ -163,32 +154,104 @@ export default function DotStory() {
   );
 }
 
+// Text sizes in viewBox units. "tall" only shows on phones, so it reads larger.
 const TEXT = {
-  wide: {
-    cardCaption: "text-[18px]",
-    cardValue: "text-[54px]",
-    statValue: "text-[34px]",
-    statCaption: "text-[20px]",
-  },
-  tall: {
-    cardCaption: "text-[24px]",
-    cardValue: "text-[50px]",
-    statValue: "text-[30px]",
-    statCaption: "text-[26px]",
-  },
+  wide: { cardCaption: 18, cardValue: 54, statValue: 34, statCaption: 20 },
+  tall: { cardCaption: 24, cardValue: 50, statValue: 30, statCaption: 26 },
 } as const;
 
-function SceneSvg({ scene }: { scene: Scene }) {
-  const { view, card, label, frames, labelPos, dots } = scene;
+/**
+ * The map (SVG) plus its HTML overlays. The box keeps the viewBox's aspect ratio
+ * and `--u` is one viewBox unit, so overlays positioned in viewBox numbers stay
+ * locked to the dots at any size.
+ */
+function SceneView({ scene }: { scene: Scene }) {
+  const { view, card, label, labelPos } = scene;
   const text = TEXT[scene.layout];
+  const u = (n: number) => `calc(var(--u) * ${n})`;
+  const at = (x: number, y: number) => ({
+    left: `${(x / view.w) * 100}%`,
+    top: `${(y / view.h) * 100}%`,
+  });
+
   return (
-    <svg
+    <div
       className={cn(
-        `svg-${scene.layout} h-full w-full`,
+        `layout-${scene.layout} relative [container-type:inline-size]`,
         scene.layout === "wide"
           ? "block story-sm:hidden"
           : "hidden story-sm:block",
       )}
+      style={
+        {
+          width: `min(100cqw, 100cqh * ${view.w / view.h})`,
+          aspectRatio: `${view.w} / ${view.h}`,
+          "--u": `calc(100cqw / ${view.w})`,
+        } as CSSProperties
+      }
+    >
+      <SceneSvg scene={scene} />
+
+      {/* Scene 1: market size card. Counts up, then fades out on the swap. */}
+      <div
+        className="stat-card absolute flex flex-col justify-center rounded-[calc(var(--u)*22)] border border-dot-line bg-secondary"
+        style={{
+          ...at(card.x, card.y),
+          width: u(card.w),
+          height: u(card.h),
+          padding: `0 ${u(24)}`,
+          gap: u(4),
+        }}
+      >
+        <p
+          className="leading-none tracking-[0.02em] text-dot-muted"
+          style={{ fontSize: u(text.cardCaption) }}
+        >
+          {CARD_CAPTION}
+        </p>
+        <p
+          className="card-value leading-none font-semibold tracking-[-0.02em] text-dot-text tabular-nums"
+          style={{ fontSize: u(text.cardValue) }}
+        >
+          {fmtCard(0)}
+        </p>
+      </div>
+
+      {/* Scene 2: growth labels above each grid. Fade up and count up. */}
+      {labelPos.map((p, i) => (
+        <div
+          key={STATS[i].label}
+          className="stat-label invisible absolute flex items-center opacity-0"
+          style={{ ...at(p.x, p.y), gap: u(16) }}
+        >
+          <span
+            className="stat-value grid place-items-center rounded-[calc(var(--u)*16)] border border-dot-line bg-secondary leading-none font-semibold tabular-nums"
+            style={{
+              width: u(label.w),
+              height: u(label.h),
+              fontSize: u(text.statValue),
+              color: STATS[i].color,
+            }}
+          >
+            {fmtPct(0)}
+          </span>
+          <span
+            className="tracking-[0.02em] text-dot-muted"
+            style={{ fontSize: u(text.statCaption) }}
+          >
+            {STATS[i].label}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SceneSvg({ scene }: { scene: Scene }) {
+  const { view, frames, dots } = scene;
+  return (
+    <svg
+      className="absolute inset-0 size-full"
       viewBox={`0 0 ${view.w} ${view.h}`}
       preserveAspectRatio="xMidYMid meet"
       role="img"
@@ -210,7 +273,7 @@ function SceneSvg({ scene }: { scene: Scene }) {
         fill={`url(#bg-dots-${scene.layout})`}
       />
 
-      {/* Scene 2 frames + labels (hidden until the morph lands) */}
+      {/* Scene 2 frames (hidden until the morph lands) */}
       {frames.map((f, i) => (
         <rect
           key={i}
@@ -228,42 +291,6 @@ function SceneSvg({ scene }: { scene: Scene }) {
           strokeLinecap="round"
         />
       ))}
-      {labelPos.map((p, i) => (
-        <g key={i} transform={`translate(${p.x} ${p.y})`}>
-          <g className="stat-label invisible opacity-0">
-            <rect
-              width={label.w}
-              height={label.h}
-              rx={16}
-              fill={COLORS.panel}
-              stroke={COLORS.line}
-              strokeWidth={1.5}
-            />
-            <text
-              className={cn(
-                "stat-value font-semibold tabular-nums",
-                text.statValue,
-              )}
-              x={label.w / 2}
-              y={label.h / 2}
-              dy="0.36em"
-              textAnchor="middle"
-              fill={STATS[i].color}
-            >
-              {fmtPct(0)}
-            </text>
-            <text
-              className={cn("tracking-[0.02em]", text.statCaption)}
-              x={label.w + 16}
-              y={label.h / 2}
-              dy="0.36em"
-              fill={COLORS.muted}
-            >
-              {STATS[i].label}
-            </text>
-          </g>
-        </g>
-      ))}
 
       {/* The dots: DOM order === dot id */}
       {dots.map((d) => (
@@ -274,44 +301,11 @@ function SceneSvg({ scene }: { scene: Scene }) {
           cy={d.y}
           r={d.r}
           style={{
-            fill: d.kind === "spawn" ? d.target!.fill : COLORS.dim,
+            fill: d.kind === "spawn" ? d.target?.fill : COLORS.dim,
             opacity: d.kind === "spawn" ? 0 : 1,
           }}
         />
       ))}
-
-      {/* Scene 1 stat card */}
-      <g transform={`translate(${card.x} ${card.y})`}>
-        <g className="stat-card">
-          <rect
-            width={card.w}
-            height={card.h}
-            rx={22}
-            fill={COLORS.panel}
-            stroke={COLORS.line}
-            strokeWidth={1.5}
-          />
-          <text
-            className={cn("tracking-[0.02em]", text.cardCaption)}
-            x={24}
-            y={card.h * 0.32}
-            fill={COLORS.muted}
-          >
-            {CARD_CAPTION}
-          </text>
-          <text
-            className={cn(
-              "card-value font-semibold tracking-[-0.02em] tabular-nums",
-              text.cardValue,
-            )}
-            x={22}
-            y={card.h * 0.76}
-            fill={COLORS.text}
-          >
-            {fmtCard(0)}
-          </text>
-        </g>
-      </g>
     </svg>
   );
 }
@@ -319,7 +313,7 @@ function SceneSvg({ scene }: { scene: Scene }) {
 // One pinned, scrubbed timeline for the whole story.
 function buildTimeline(rootEl: HTMLElement, scene: Scene) {
   const q = gsap.utils.selector(rootEl);
-  const svg = `.svg-${scene.layout}`;
+  const svg = `.layout-${scene.layout}`;
   const dotEls = q(`${svg} .dot`);
 
   ScrollTrigger.config({ ignoreMobileResize: true });
@@ -356,8 +350,9 @@ function buildTimeline(rootEl: HTMLElement, scene: Scene) {
       v: CARD_VALUE,
       duration: T.litSpread + T.litDur,
       ease: "none",
-      // biome-ignore lint/suspicious/noAssignInExpressions: <explanation>
-      onUpdate: () => void (cardValue.textContent = fmtCard(card.v)),
+      onUpdate: () => {
+        cardValue.textContent = fmtCard(card.v);
+      },
     },
     T.litStart,
   );
@@ -392,38 +387,13 @@ function buildTimeline(rootEl: HTMLElement, scene: Scene) {
       T.swap,
     )
     .to(
-      q(".step[data-step='1'] .step-label"),
-      { color: COLORS.muted, borderColor: COLORS.line, duration: 0.3 },
+      q(".step[data-step='1'] :is(.step-dot, .step-label)"),
+      { opacity: 0.4, duration: 0.3 },
       T.swap,
     )
     .to(
-      q(".step[data-step='1'] .step-num"),
-      { color: COLORS.muted, duration: 0.3 },
-      T.swap,
-    )
-    .to(
-      q(".step[data-step='1'] .ring-solid"),
-      { opacity: 0.45, duration: 0.3 },
-      T.swap,
-    )
-    .to(
-      q(".step[data-step='2'] .ring-solid"),
+      q(".step[data-step='2'] :is(.step-dot, .step-label)"),
       { opacity: 1, duration: 0.3 },
-      stepIn,
-    )
-    .to(
-      q(".step[data-step='2'] .ring-dashed"),
-      { opacity: 0, duration: 0.3 },
-      stepIn,
-    )
-    .to(
-      q(".step[data-step='2'] .step-label"),
-      { color: COLORS.text, borderColor: COLORS.bright, duration: 0.3 },
-      stepIn,
-    )
-    .to(
-      q(".step[data-step='2'] .step-num"),
-      { color: COLORS.text, duration: 0.3 },
       stepIn,
     )
     .to(
@@ -485,8 +455,9 @@ function buildTimeline(rootEl: HTMLElement, scene: Scene) {
         v: STATS[i].value,
         duration: T.labelDur,
         ease: "power1.out",
-        // biome-ignore lint/suspicious/noAssignInExpressions: supress
-        onUpdate: () => void (el.textContent = fmtPct(o.v)),
+        onUpdate: () => {
+          el.textContent = fmtPct(o.v);
+        },
       },
       T.labels + i * 0.12,
     );
