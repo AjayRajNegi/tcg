@@ -196,7 +196,7 @@ export default function Header() {
           rounded-lg px-2.5 py-4 transition-colors duration-300
           ${isScrollingDown ? "bg-transparent" : "bg-foreground"}`}
       >
-        <h4 className="text-xl font-medium text-black">TVG</h4>
+        <h4 className="text-xl font-medium text-black">TCG</h4>
       </nav>
 
       {/* Background blur overlay */}
@@ -338,11 +338,7 @@ export default function Header() {
                   closeMenu();
                   window.location.href = "#contact";
                 }}
-                className="absolute bottom-5 right-5 z-10
-              flex h-12 w-12
-              items-center justify-center rounded-full
-              bg-background text-secondary
-              transition-transform duration-300 hover:scale-95"
+                className="absolute bottom-5 right-5 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-background text-secondary transition-transform duration-300 hover:scale-95"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
