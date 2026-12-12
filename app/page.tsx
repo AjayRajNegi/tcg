@@ -6,7 +6,16 @@ export default function Home() {
     <>
       <IntroLoader />
       <GlobeSection />
-      <div className="min-h-screen bg-red-300"></div>
+      <section
+        className="min-h-screen bg-blue-300"
+        id="hero-section"
+        data-toc="Hero Section"
+      ></section>
+      <section
+        className="min-h-screen bg-red-300"
+        id="who-we-are"
+        data-toc="Who we are"
+      ></section>
     </>
   );
 }

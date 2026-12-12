@@ -49,7 +49,8 @@
 }
 
 :root {
-  --background: oklch(95.5% 0.007 124.4);
+  /* --background: oklch(95.5% 0.007 124.4); */
+  --background: oklch(0.9 0.01 124.45);
   --foreground: oklch(98.4% 0.003 128.5);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
