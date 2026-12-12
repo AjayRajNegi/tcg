@@ -69,16 +69,15 @@ export default function DotStory() {
       className="flex h-svh p-[clamp(10px,2vw,28px)]"
       aria-label="India market story"
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-[clamp(14px,2.4vh,28px)] rounded-[clamp(20px,2.4vw,32px)] border-[1.5px] border-dot-line bg-[radial-gradient(120%_90%_at_0%_0%,#133544_0%,var(--color-dot-bg)_60%)] p-[clamp(18px,3vw,44px)] text-dot-text">
-        <header className="flex flex-col gap-[clamp(8px,1.4vh,16px)]">
-          {/* Both scenes' text sits in the same grid cell, so swapping never shifts layout. */}
-          <div className="grid">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 border-[1.5px] p-[clamp(18px,3vw,44px)] text-secondary">
+        <header className="flex items-end justify-between">
+          <div className="grid w-1/3">
             {SCENES.map((s, i) => (
               <div
                 key={s.primary[0]}
                 className={cn(
                   `scene-${i + 1}`,
-                  "col-start-1 row-start-1 max-w-[24ch] text-[clamp(28px,4.2vw,60px)] leading-[1.04] font-semibold tracking-[-0.02em] text-balance",
+                  "col-start-1 row-start-1 max-w-[24ch] text-6xl font-normal tracking-tighter text-balance",
                   i > 0 && "invisible opacity-0",
                 )}
                 aria-hidden={i > 0 || undefined}
@@ -87,13 +86,13 @@ export default function DotStory() {
               </div>
             ))}
           </div>
-          <div className="grid border-b border-dot-line pb-[clamp(10px,1.6vh,18px)]">
+          <div className="grid w-1/2">
             {SCENES.map((s, i) => (
               <p
                 key={s.primary[0]}
                 className={cn(
                   `scene-${i + 1}`,
-                  "col-start-1 row-start-1 max-w-[68ch] text-[clamp(14px,1.25vw,18px)] leading-normal text-dot-muted",
+                  "col-start-1 row-start-1 text-base text-muted-foreground",
                   i > 0 && "invisible opacity-0",
                 )}
                 aria-hidden={i > 0 || undefined}
@@ -117,20 +116,17 @@ export default function DotStory() {
                   <span className="relative grid size-(--dot) flex-none place-items-center">
                     <span
                       className={cn(
-                        "ring-dashed absolute inset-0 rounded-full border-[1.5px] border-dashed border-dot-muted",
-                        active ? "opacity-0" : "opacity-60",
+                        "ring-dashed absolute inset-0 rounded-full bg-primary text-secondary",
+                        // active ? "opacity-0" : "opacity-60",
                       )}
                     />
                     <span
-                      className={cn(
-                        "ring-solid absolute inset-0 rounded-full border-[1.5px] border-dot-bright shadow-[0_0_18px_-4px_rgba(168,220,209,0.5)]",
-                        !active && "opacity-0",
-                      )}
+                      className={cn("ring-solid absolute inset-0 rounded-full")}
                     />
                     <span
                       className={cn(
                         "step-num relative text-[15px] font-semibold story-sm:text-[13px]",
-                        active ? "text-dot-text" : "text-dot-muted",
+                        active ? "text-secondary" : "text-muted-foreground",
                       )}
                     >
                       {i + 1}
@@ -138,10 +134,8 @@ export default function DotStory() {
                   </span>
                   <span
                     className={cn(
-                      "step-label flex min-h-(--dot) flex-1 items-center rounded-xl border px-4 py-2 text-[clamp(13px,1.05vw,15px)] story-sm:px-3 story-sm:py-1.5",
-                      active
-                        ? "border-dot-bright text-dot-text"
-                        : "border-dot-line text-dot-muted",
+                      "step-label flex min-h-(--dot) flex-1 items-center rounded-lg px-4 py-2 text-base story-sm:px-3 story-sm:py-1.5 bg-secondary",
+                      active ? "text-foreground" : "text-muted-foreground",
                     )}
                   >
                     {label}
@@ -151,7 +145,6 @@ export default function DotStory() {
                       className="absolute top-full left-[calc(var(--dot)/2-0.75px)] h-(--gap) w-[1.5px] bg-dot-line"
                       aria-hidden
                     >
-                      {/* transform (not Tailwind's `scale`) so GSAP's scaleY tween reads it */}
                       <span className="step-fill absolute inset-0 origin-top bg-dot-bright [transform:scaleY(0)]" />
                     </span>
                   )}
@@ -160,7 +153,7 @@ export default function DotStory() {
             })}
           </ol>
 
-          <div className="flex min-h-0 min-w-0 overflow-hidden rounded-[clamp(16px,2vw,26px)] border-[1.5px] border-dot-line bg-[rgba(10,30,40,0.45)]">
+          <div className="flex min-h-0 min-w-0 overflow-hidden bg-secondary rounded-lg">
             <SceneSvg scene={scenes.wide} />
             <SceneSvg scene={scenes.tall} />
           </div>
@@ -170,7 +163,6 @@ export default function DotStory() {
   );
 }
 
-// Text sizes per layout. "tall" only shows on phones, so it gets its own scale.
 const TEXT = {
   wide: {
     cardCaption: "text-[18px]",
@@ -364,7 +356,6 @@ function buildTimeline(rootEl: HTMLElement, scene: Scene) {
       v: CARD_VALUE,
       duration: T.litSpread + T.litDur,
       ease: "none",
-      // biome-ignore lint/suspicious/noAssignInExpressions: suppress
       onUpdate: () => void (cardValue.textContent = fmtCard(card.v)),
     },
     T.litStart,

@@ -6,11 +6,13 @@ import { INDIA_MASK } from "./indiaMask";
 
 export const COLORS = {
   bg: "#0f2733",
-  panel: "#11303d",
+  // panel: "#11303d",
+  panel: "#101412",
   line: "#2a4a57",
   gridDot: "#1a3744",
   dim: "#2f4c58",
-  bright: "#a8dcd1",
+  bright: "#D2F34C",
+  // bright: "#a8dcd1",
   brightAlt: "#5e8c86",
   empty: "#2a4450",
   text: "#e6f4f0",
@@ -175,7 +177,6 @@ function gridSlots(
   return { filledSlots, emptySlots };
 }
 
-// --- the plan --------------------------------------------------------------------
 export function buildScene(layout: LayoutName): Scene {
   const L = LAYOUTS[layout];
   const rand = mulberry32(11);

@@ -1,17 +1,20 @@
 import DotStory from "@/components/dot-capital/DotStory";
 import GlobeSection from "@/components/globe/globe-section";
 import IntroLoader from "@/components/intro-loader";
+import Sectors from "@/components/sectors";
+import Demo from "@/components/usage";
 
 export default function Home() {
   return (
     <>
-      <IntroLoader />
-      <GlobeSection />
+      {/* <IntroLoader /> */}
+      {/* <GlobeSection /> */}
       <DotStory />
       <section className="h-svh"></section>
       <section className="h-svh"></section>
       <section className="h-svh"></section>
       <section className="h-svh"></section>
+      <Demo />
       <section
         className="min-h-screen bg-blue-300"
         id="hero-section"
@@ -22,6 +25,7 @@ export default function Home() {
         id="who-we-are"
         data-toc="Who we are"
       ></section>
+      <Sectors />
     </>
   );
 }
