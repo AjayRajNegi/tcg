@@ -153,7 +153,7 @@ export default function DotStory() {
             })}
           </ol>
 
-          <div className="flex min-h-0 min-w-0 overflow-hidden bg-secondary rounded-lg">
+          <div className="flex min-h-0 min-w-0 overflow-hidden bg-foreground rounded-lg">
             <SceneSvg scene={scenes.wide} />
             <SceneSvg scene={scenes.tall} />
           </div>
