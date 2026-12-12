@@ -356,6 +356,7 @@ function buildTimeline(rootEl: HTMLElement, scene: Scene) {
       v: CARD_VALUE,
       duration: T.litSpread + T.litDur,
       ease: "none",
+      // biome-ignore lint/suspicious/noAssignInExpressions: <explanation>
       onUpdate: () => void (cardValue.textContent = fmtCard(card.v)),
     },
     T.litStart,

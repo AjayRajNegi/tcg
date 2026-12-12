@@ -7,8 +7,8 @@ import Demo from "@/components/usage";
 export default function Home() {
   return (
     <>
-      {/* <IntroLoader /> */}
-      {/* <GlobeSection /> */}
+      <IntroLoader />
+      <GlobeSection />
       <DotStory />
       <section className="h-svh"></section>
       <section className="h-svh"></section>
