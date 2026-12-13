@@ -194,9 +194,9 @@ function SceneView({ scene }: { scene: Scene }) {
 
       {/* Scene 1: market size card. Counts up, then fades out on the swap. */}
       <div
-        className="stat-card absolute flex flex-col justify-center rounded-[calc(var(--u)*22)] border border-dot-line bg-secondary"
+        className="stat-card absolute flex flex-col justify-center"
         style={{
-          ...at(card.x, card.y),
+          ...at(card.x + 40, card.y),
           width: u(card.w),
           height: u(card.h),
           padding: `0 ${u(24)}`,
@@ -204,16 +204,16 @@ function SceneView({ scene }: { scene: Scene }) {
         }}
       >
         <p
-          className="leading-none tracking-[0.02em] text-dot-muted"
-          style={{ fontSize: u(text.cardCaption) }}
-        >
-          {CARD_CAPTION}
-        </p>
-        <p
-          className="card-value leading-none font-semibold tracking-[-0.02em] text-dot-text tabular-nums"
-          style={{ fontSize: u(text.cardValue) }}
+          className="card-value leading-none font-[300] tracking-tighter text-6xl"
+          // style={{ fontSize: u(text.cardValue) }}
         >
           {fmtCard(0)}
+        </p>
+        <p
+          className="leading-none tracking-tight text-muted-foreground font-[400] text-sm"
+          // style={{ fontSize: u(text.cardCaption) }}
+        >
+          {CARD_CAPTION}
         </p>
       </div>
 
@@ -221,23 +221,24 @@ function SceneView({ scene }: { scene: Scene }) {
       {labelPos.map((p, i) => (
         <div
           key={STATS[i].label}
-          className="stat-label invisible absolute flex items-center opacity-0"
-          style={{ ...at(p.x, p.y), gap: u(16) }}
+          className="stat-label invisible absolute flex-col items-start opacity-0"
+          style={{ ...at(p.x, p.y - 20), gap: u(16) }}
         >
           <span
-            className="stat-value grid place-items-center rounded-[calc(var(--u)*16)] border border-dot-line bg-secondary leading-none font-semibold tabular-nums"
-            style={{
-              width: u(label.w),
-              height: u(label.h),
-              fontSize: u(text.statValue),
-              color: STATS[i].color,
-            }}
+            className="stat-value grid place-items-start leading-none font-[300] text-[50px] text-secondary tracking-tighter"
+            style={
+              {
+                // width: u(label.w),
+                // height: u(label.h),
+                // fontSize: u(text.statValue),
+              }
+            }
           >
             {fmtPct(0)}
           </span>
           <span
-            className="tracking-[0.02em] text-dot-muted"
-            style={{ fontSize: u(text.statCaption) }}
+            className="tracking-tight text-muted-foreground text-sm font-[400]"
+            // style={{ fontSize: u(text.statCaption) }}
           >
             {STATS[i].label}
           </span>
