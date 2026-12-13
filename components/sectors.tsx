@@ -5,7 +5,6 @@ import gsap from "gsap";
 import { ArrowLeft, ArrowRight, ChartNoAxesColumn } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { cn } from "@/lib/utils";
 
 gsap.registerPlugin(useGSAP);
 
@@ -16,7 +15,7 @@ const SECTORS = [
     caption: "Sector with most investment.",
     description:
       "EVs, batteries and charging infrastructure take the largest share of capital deployed this year.",
-    image: "/sectors/e-mobility.jpg",
+    image: "/sectors/e-mobility.webp",
   },
   {
     title: "Fintech",
@@ -24,7 +23,7 @@ const SECTORS = [
     caption: "Payments, lending and wealth, at scale.",
     description:
       "The most active sector by deal count, led by payments infrastructure and digital lending.",
-    image: "/sectors/fintech.jpg",
+    image: "/sectors/fintech.webp",
   },
   {
     title: "Climate",
@@ -32,7 +31,7 @@ const SECTORS = [
     caption: "Energy, carbon and agri-tech.",
     description:
       "Renewables, carbon markets and agri-tech are growing faster than any other category.",
-    image: "/sectors/climate.jpg",
+    image: "/sectors/climate.webp",
   },
   {
     title: "Emerging",
@@ -40,7 +39,7 @@ const SECTORS = [
     caption: "Segments still assembling their first companies.",
     description:
       "Space-tech, deep-tech and other new segments that are still building their first cohort.",
-    image: "/sectors/emerging.jpg",
+    image: "/sectors/emerging.webp",
   },
 ];
 
@@ -139,6 +138,7 @@ export default function Sectors() {
   );
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: suppress
     <section
       ref={root}
       tabIndex={-1}
@@ -146,34 +146,38 @@ export default function Sectors() {
         if (e.key === "ArrowLeft") prev();
         if (e.key === "ArrowRight") next();
       }}
-      className="relative mx-auto my-20 w-full max-w-7xl overflow-hidden rounded-[2rem] p-6 text-secondary outline-none md:p-14"
+      className="relative mx-auto my-20 w-full max-w-[1200px] overflow-hidden rounded-[2rem] p-6 text-secondary outline-none md:p-14"
+      id="sectors"
+      data-toc="Sectors"
     >
       {/* Background photo */}
       <Image
-        src="/sectors/background.jpg"
+        // src="/sectors/background.jpg"
+        src="/sectors/climate.webp"
         alt=""
         fill
         priority
-        className="-z-10 object-cover"
+        className=" z-0 object-cover"
       />
 
-      <div className="rounded-3xl bg-foreground p-6 md:p-10">
+      <div className="relative rounded-3xl bg-foreground p-6 md:p-10">
         {/* Header */}
-        <header className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+        <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between ">
           <div>
             <span className="inline-flex items-center gap-2 rounded-md border border-black/15 px-3 py-1.5 font-mono text-xs uppercase tracking-widest">
               <ChartNoAxesColumn className="size-3.5" strokeWidth={2.5} />
               Sectors
             </span>
-            <h2 className="mt-5 text-5xl font-light leading-[0.95] tracking-tighter md:text-7xl">
+            <h2 className="mt-5 text-5xl font-light leading-[0.95] tracking-tighter md:text-6xl">
               India&apos;s
               <br />
-              <span className="font-serif italic tracking-normal">
+              <span>sectors.</span>
+              {/* <span className="font-serif italic tracking-normal">
                 sectors.
-              </span>
+              </span> */}
             </h2>
           </div>
-          <p className="max-w-md text-base font-light leading-relaxed text-muted-foreground md:mt-1">
+          <p className="max-w-md text-base font-light leading-tight text-muted-foreground md:mt-1 text-justify">
             The sectors that take most of the capital, and, behind one card, the
             emerging segments still assembling their first cohort of companies.
           </p>
@@ -184,7 +188,7 @@ export default function Sectors() {
           {/* Left column */}
           <div className="flex flex-col md:w-[34%] md:shrink-0">
             <div className="flex items-baseline gap-2 overflow-hidden">
-              <span className="swap-text inline-block text-7xl font-light tabular-nums tracking-tighter md:text-8xl">
+              <span className="swap-text inline-block text-7xl font-light tracking-tighter ">
                 {String(active + 1).padStart(2, "0")}
               </span>
               <span className="text-2xl font-light tabular-nums text-muted-foreground">
@@ -195,7 +199,7 @@ export default function Sectors() {
             <div className="mt-6 min-h-[5.5rem] overflow-hidden">
               <p
                 aria-live="polite"
-                className="swap-text max-w-[34ch] text-lg font-light leading-relaxed text-muted-foreground"
+                className="swap-text max-w-[34ch] text-base font-light leading-relaxed text-muted-foreground"
               >
                 {SECTORS[active].description}
               </p>
@@ -247,7 +251,7 @@ export default function Sectors() {
                 <article
                   key={s.title}
                   onClick={() => setActive(i)}
-                  className="sector-card relative h-[26rem] w-[62%] shrink-0 cursor-pointer overflow-hidden rounded-3xl md:h-[30rem]"
+                  className="sector-card relative h-[25rem] w-[52%] shrink-0 cursor-pointer overflow-hidden rounded-3xl"
                 >
                   <Image
                     src={s.image}
