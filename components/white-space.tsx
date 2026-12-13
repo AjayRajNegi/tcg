@@ -105,9 +105,9 @@ export default function WhiteSpace() {
       ref={root}
       id="white-space"
       data-toc="White Space"
-      className="mx-auto my-12 w-full max-w-[1200px] px-4 md:px-0"
+      className="mx-auto my-12 w-full px-4 md:px-0 bg-secondary"
     >
-      <div className="rounded-[2rem] bg-secondary p-5 text-foreground md:p-8">
+      <div className="mx-auto max-w-[1200px] p-5 text-foreground py-20">
         {/* ---- Header ---- */}
         <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
@@ -118,7 +118,7 @@ export default function WhiteSpace() {
             <h2 className="mt-4 text-4xl leading-[0.95] font-light tracking-tighter md:text-5xl">
               Where is the
               <br />
-              <em className="italic">white space?</em>
+              <p className="">white space?</p>
             </h2>
           </div>
           <p className="max-w-md text-sm leading-snug font-light text-foreground/60 md:text-base">

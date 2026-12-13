@@ -11,15 +11,17 @@ export default function Home() {
     <>
       <IntroLoader />
       <GlobeSection />
-      <section className="h-svh"></section>
+      {/* <section className="h-svh"></section> */}
 
       <DotStory />
       <section className="h-svh"></section>
       <section className="h-svh"></section>
       <section className="h-svh"></section>
       <section className="h-svh"></section>
+      {/* <section className="h-svh"></section>
+      <section className="h-svh"></section> */}
       <Demo />
-      <section
+      {/* <section
         className="min-h-screen bg-blue-300"
         id="hero-section"
         data-toc="Hero Section"
@@ -28,10 +30,10 @@ export default function Home() {
         className="min-h-screen bg-red-300"
         id="who-we-are"
         data-toc="Who we are"
-      ></section>
+      ></section> */}
       <Sectors />
-      <TopRounds />
       <WhiteSpace />
+      <TopRounds />
     </>
   );
 }

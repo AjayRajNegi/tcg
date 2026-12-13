@@ -146,7 +146,7 @@ export default function Sectors() {
         if (e.key === "ArrowLeft") prev();
         if (e.key === "ArrowRight") next();
       }}
-      className="relative mx-auto my-20 w-full max-w-[1200px] overflow-hidden rounded-[2rem] p-6 text-secondary outline-none md:p-14"
+      className="relative mx-auto mb-20 w-full max-w-[1200px] overflow-hidden rounded-[2rem] p-6 text-secondary outline-none md:p-14"
       id="sectors"
       data-toc="Sectors"
     >

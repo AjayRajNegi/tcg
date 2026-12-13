@@ -178,7 +178,6 @@ function Logo({ round }: { round: TopRound }) {
           )}
           onLoad={() => setStatus("loaded")}
           onError={() => setStatus("failed")}
-          // The image can settle before hydration, when the handlers aren't attached yet.
           ref={(img) => {
             if (!img?.complete) return;
             setStatus(img.naturalWidth > 0 ? "loaded" : "failed");
