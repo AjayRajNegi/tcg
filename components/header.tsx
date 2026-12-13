@@ -196,7 +196,10 @@ export default function Header() {
           rounded-lg px-2.5 py-4 transition-colors duration-300
           ${isScrollingDown ? "bg-transparent" : "bg-foreground"}`}
       >
-        <h4 className="text-xl font-medium text-black">TCG</h4>
+        <h4 className="text-xl font-[400] text-secondary bg-primary px-1 rounded-[5px]">
+          theclimateguys
+        </h4>
+        <p className="text-base text-secondary mr-14">menu</p>
       </nav>
 
       {/* Background blur overlay */}

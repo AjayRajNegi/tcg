@@ -2,6 +2,7 @@ import DotStory from "@/components/dot-capital/DotStory";
 import GlobeSection from "@/components/globe/globe-section";
 import IntroLoader from "@/components/intro-loader";
 import Sectors from "@/components/sectors";
+import TopRounds from "@/components/top-rounds";
 import Demo from "@/components/usage";
 
 export default function Home() {
@@ -9,7 +10,7 @@ export default function Home() {
     <>
       <IntroLoader />
       <GlobeSection />
-      <section className="h-svh"></section>
+      {/* <section className="h-svh"></section> */}
 
       <DotStory />
       <section className="h-svh"></section>
@@ -28,6 +29,7 @@ export default function Home() {
         data-toc="Who we are"
       ></section> */}
       <Sectors />
+      <TopRounds />
     </>
   );
 }

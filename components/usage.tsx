@@ -9,12 +9,16 @@ const settings = {
 export default function Demo(props: Partial<typeof settings>) {
   const s = { ...settings, ...props };
   return (
-    <div className="w-full bg-background">
+    <section
+      id="investment-timeline"
+      data-toc="Investment Timeline"
+      className="w-full bg-background"
+    >
       <ProcessStepper
         heading={s.heading}
         headingMuted={s.headingMuted}
         stepLength={s.stepLength}
       />
-    </div>
+    </section>
   );
 }
