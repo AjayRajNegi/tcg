@@ -7,20 +7,12 @@ import { useRef } from "react";
 
 gsap.registerPlugin(useGSAP);
 
-/** Minimum time (s) the counter takes to reach 100%, even on an instant load. */
 const MIN_DURATION = 2.4;
-/** Safety net (s): treat the page as loaded after this, whatever is still pending. */
 const MAX_WAIT = 8;
-/** Box size (px) while counting, and after it turns into a "+". */
 const BOX_LOADING = 56;
 const BOX_FINAL = 28;
-/** How quickly the crosshair catches up with the cursor (s). */
 const FOLLOW_DURATION = 0.55;
 
-/**
- * Reports the fraction (0–1) of real page work that has finished:
- * the window `load` event, web fonts, and any eager images still loading.
- */
 function trackLoad(onChange: (fraction: number) => void) {
   const pendingImages = Array.from(document.images).filter(
     (img) => !img.complete && img.loading !== "lazy",
@@ -68,6 +60,7 @@ export default function IntroLoader() {
   const q2Ref = useRef<HTMLDivElement>(null);
   const q3Ref = useRef<HTMLDivElement>(null);
   const q4Ref = useRef<HTMLDivElement>(null);
+  const crosshairRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
     const box = boxRef.current;
@@ -94,13 +87,12 @@ export default function IntroLoader() {
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    // Single source of truth that every frame is drawn from.
     const state = {
-      progress: 0, // 0–100 shown in the box; also drives line length
+      progress: 0,
       x: window.innerWidth / 2,
       y: window.innerHeight / 2,
       box: BOX_LOADING,
-      following: false, // true once the cursor has taken over the center
+      following: false,
     };
 
     const draw = () => {
@@ -118,7 +110,6 @@ export default function IntroLoader() {
       box.style.height = `${state.box}px`;
       box.style.transform = `translate3d(${x - half}px, ${y - half}px, 0)`;
 
-      // Each line starts at a screen edge and grows towards the box border.
       const topLen = Math.max(0, k * (y - half));
       const bottomLen = Math.max(0, k * (h - y - half));
       const leftLen = Math.max(0, k * (x - half));
@@ -160,12 +151,10 @@ export default function IntroLoader() {
     const tick = () => {
       if (loading) {
         const elapsed = (performance.now() - start) / 1000;
-        // Never ahead of the real load, never faster than the minimum time.
         const timeCap = timeEase(Math.min(elapsed / minDuration, 1));
         const real = elapsed >= MAX_WAIT ? 1 : realProgress;
         const target = Math.min(real, timeCap) * 100;
 
-        // Smoothly chase the target (frame-rate independent).
         const ease = 1 - (1 - 0.12) ** gsap.ticker.deltaRatio();
         state.progress += (target - state.progress) * ease;
 
@@ -203,6 +192,22 @@ export default function IntroLoader() {
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+    // ---- Crosshair only lives on the first screen --------------------------
+    // Past one viewport of scroll it fades out; scrolling back up brings it back.
+    let crosshairShown = true;
+    const onScroll = () => {
+      const show = window.scrollY < window.innerHeight;
+      if (show === crosshairShown) return;
+      crosshairShown = show;
+      gsap.to(crosshairRef.current, {
+        autoAlpha: show ? 1 : 0,
+        duration: reduceMotion ? 0 : 0.3,
+        ease: "power1.out",
+        overwrite: true,
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     // ---- Reveal ------------------------------------------------------------
     const quadrants = [
@@ -266,6 +271,7 @@ export default function IntroLoader() {
     return () => {
       gsap.ticker.remove(tick);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("scroll", onScroll);
       stopTracking();
       unlockScroll();
     };
@@ -287,8 +293,8 @@ export default function IntroLoader() {
         <div ref={q4Ref} className={`${panelClass} right-0 bottom-0`} />
       </div>
 
-      {/* Crosshair: box + four lines. Difference blending keeps it visible on any background. */}
       <div
+        ref={crosshairRef}
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-100 overflow-hidden text-white mix-blend-difference"
       >

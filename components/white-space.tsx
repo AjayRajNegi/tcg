@@ -105,9 +105,9 @@ export default function WhiteSpace() {
       ref={root}
       id="white-space"
       data-toc="White Space"
-      className="mx-auto my-12 w-full px-4 md:px-0 bg-secondary"
+      className="my-12 w-full bg-secondary px-4"
     >
-      <div className="mx-auto max-w-[1200px] p-5 text-foreground py-20">
+      <div className="mx-auto max-w-[1200px] py-20 text-foreground">
         {/* ---- Header ---- */}
         <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>

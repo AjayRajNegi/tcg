@@ -37,7 +37,8 @@ const SCROLL_LENGTH = "+=400%";
 const BREAKPOINT = 820; // keep in sync with the story-sm variant in globals.css
 
 const fmtCard = (v: number) => `${v.toFixed(1)}B $`;
-const fmtPct = (v: number) => `+${Math.round(v)}%`;
+const fmtShare = (v: number) => `${v.toFixed(1)}%`;
+const fmtBn = (v: number) => `$${v.toFixed(2)} B`;
 
 export default function DotStory() {
   const root = useRef<HTMLElement>(null);
@@ -66,18 +67,18 @@ export default function DotStory() {
   return (
     <section
       ref={root}
-      className="flex h-svh p-[clamp(10px,2vw,28px)]"
+      className="flex h-svh p-[clamp(10px,2vw,28px)] story-sm:pt-16"
       aria-label="India market story"
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-5 border-[1.5px] p-[clamp(18px,3vw,44px)] text-secondary">
-        <header className="flex items-end justify-between">
-          <div className="grid w-1/3">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 p-[clamp(18px,3vw,44px)] text-secondary">
+        <header>
+          <div className="grid w-2/3">
             {SCENES.map((s, i) => (
               <div
-                key={s.primary[0]}
+                key={s.primary}
                 className={cn(
                   `scene-${i + 1}`,
-                  "col-start-1 row-start-1 max-w-[24ch] text-6xl font-normal tracking-tighter text-balance",
+                  "col-start-1 row-start-1 text-6xl font-normal tracking-tighter text-balance story-sm:text-4xl",
                   i > 0 && "invisible opacity-0",
                 )}
                 aria-hidden={i > 0 || undefined}
@@ -86,31 +87,16 @@ export default function DotStory() {
               </div>
             ))}
           </div>
-          <div className="grid w-1/2">
-            {SCENES.map((s, i) => (
-              <p
-                key={s.primary[0]}
-                className={cn(
-                  `scene-${i + 1}`,
-                  "col-start-1 row-start-1 text-base text-muted-foreground",
-                  i > 0 && "invisible opacity-0",
-                )}
-                aria-hidden={i > 0 || undefined}
-              >
-                {s.secondary}
-              </p>
-            ))}
-          </div>
         </header>
 
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(220px,0.38fr)_1fr] gap-[clamp(20px,3vw,48px)] story-sm:grid-cols-1 story-sm:grid-rows-[auto_1fr] story-sm:gap-4">
-          <ol className="flex list-none flex-col gap-(--gap) [--dot:44px] [--gap:22px] story-sm:[--dot:34px] story-sm:[--gap:10px]">
+          <ol className="flex list-none flex-col gap-(--gap) [--dot:44px] [--gap:22px] story-sm:[--dot:34px] story-sm:[--gap:10px] bg-foreground p-4 h-fit rounded-lg shadow-[0_30px_80px_-40px_rgb(0_0_0/0.35)]">
             {STEPS.map((label, i) => {
               const active = i === 0;
               return (
                 <li
-                  key={label[0]}
-                  className="step relative flex items-center gap-3.5"
+                  key={label}
+                  className="step relative flex items-start gap-3.5"
                   data-step={i + 1}
                 >
                   {/* Active: opacity 100. Inactive: dimmed. The timeline swaps them. */}
@@ -122,17 +108,28 @@ export default function DotStory() {
                   >
                     {i + 1}
                   </span>
-                  <span
+                  <div
                     className={cn(
-                      "step-label flex min-h-(--dot) flex-1 items-center rounded-lg bg-secondary px-4 py-2 text-base text-foreground story-sm:px-3 story-sm:py-1.5",
+                      "step-label flex min-h-(--dot) flex-1 flex-col justify-center rounded-lg bg-secondary px-4 py-2.5 text-foreground story-sm:px-3 story-sm:py-2",
                       !active && "opacity-40",
                     )}
                   >
-                    {label}
-                  </span>
+                    <span className="text-base story-sm:text-sm">{label}</span>
+                    {/* Only the active step's description is open. */}
+                    <div
+                      className={cn(
+                        "step-body overflow-hidden",
+                        !active && "h-0 opacity-0",
+                      )}
+                    >
+                      <p className="pt-1 text-sm leading-snug text-foreground/60 story-sm:text-xs">
+                        {SCENES[i]?.secondary}
+                      </p>
+                    </div>
+                  </div>
                   {i === 0 && (
                     <span
-                      className="absolute top-full left-[calc(var(--dot)/2-0.75px)] h-(--gap) w-[1.5px] bg-dot-line"
+                      className="absolute top-(--dot) left-[calc(var(--dot)/2-0.75px)] h-[calc(100%-var(--dot)+var(--gap))] w-[1.5px] bg-dot-line"
                       aria-hidden
                     >
                       <span className="step-fill absolute inset-0 origin-top bg-dot-bright [transform:scaleY(0)]" />
@@ -204,43 +201,46 @@ function SceneView({ scene }: { scene: Scene }) {
         }}
       >
         <p
-          className="card-value leading-none font-[300] tracking-tighter text-6xl"
+          className="card-value whitespace-nowrap leading-none font-[300] tracking-tighter text-6xl story-sm:text-[9cqw]"
           // style={{ fontSize: u(text.cardValue) }}
         >
           {fmtCard(0)}
         </p>
         <p
-          className="leading-none tracking-tight text-muted-foreground font-[400] text-sm"
+          className="leading-none tracking-tight text-muted-foreground font-[400] text-sm story-sm:text-[3.6cqw] story-sm:leading-tight"
           // style={{ fontSize: u(text.cardCaption) }}
         >
           {CARD_CAPTION}
         </p>
       </div>
 
-      {/* Scene 2: growth labels above each grid. Fade up and count up. */}
+      {/* Scene 2: one label over each half of the field. Fade up and count up. */}
       {labelPos.map((p, i) => (
         <div
           key={STATS[i].label}
-          className="stat-label invisible absolute flex-col items-start opacity-0"
-          style={{ ...at(p.x, p.y - 20), gap: u(16) }}
+          className={cn(
+            "stat-label invisible absolute flex flex-col gap-1.5 opacity-0 story-sm:gap-[1.2cqw]",
+            p.align === "end" ? "items-end text-right" : "items-start",
+          )}
+          style={{
+            bottom: `${(1 - p.y / view.h) * 100}%`,
+            ...(p.align === "end"
+              ? { right: `${(1 - p.x / view.w) * 100}%` }
+              : { left: `${(p.x / view.w) * 100}%` }),
+          }}
         >
-          <span
-            className="stat-value grid place-items-start leading-none font-[300] text-[50px] text-secondary tracking-tighter"
-            style={
-              {
-                // width: u(label.w),
-                // height: u(label.h),
-                // fontSize: u(text.statValue),
-              }
-            }
-          >
-            {fmtPct(0)}
-          </span>
-          <span
-            className="tracking-tight text-muted-foreground text-sm font-[400]"
-            // style={{ fontSize: u(text.statCaption) }}
-          >
+          <span className="flex items-center gap-2 whitespace-nowrap text-muted-foreground text-sm tracking-tight story-sm:gap-[1.2cqw] story-sm:text-[3.8cqw]">
+            <span
+              className="size-2.5 rounded-full story-sm:size-[2.2cqw]"
+              style={{ backgroundColor: STATS[i].color }}
+            />
             {STATS[i].label}
+          </span>
+          <span className="stat-value font-[300] text-[50px] text-secondary leading-none tracking-tighter tabular-nums story-sm:text-[9cqw]">
+            {fmtShare(0)}
+          </span>
+          <span className="stat-amount text-base text-secondary tabular-nums tracking-tight story-sm:text-[4.2cqw]">
+            {fmtBn(0)}
           </span>
         </div>
       ))}
@@ -330,6 +330,7 @@ function buildTimeline(rootEl: HTMLElement, scene: Scene) {
       pin: true,
       scrub: 1,
       anticipatePin: 1,
+      invalidateOnRefresh: true,
     },
   });
 
@@ -398,6 +399,16 @@ function buildTimeline(rootEl: HTMLElement, scene: Scene) {
       stepIn,
     )
     .to(
+      q(".step[data-step='1'] .step-body"),
+      { height: 0, opacity: 0, duration: T.swapDur },
+      T.swap,
+    )
+    .to(
+      q(".step[data-step='2'] .step-body"),
+      { height: "auto", opacity: 1, duration: T.swapDur },
+      T.swap + T.swapDur * 0.5,
+    )
+    .to(
       q(`${svg} .stat-card`),
       { autoAlpha: 0, y: -12, duration: 0.4 },
       T.swap,
@@ -448,16 +459,18 @@ function buildTimeline(rootEl: HTMLElement, scene: Scene) {
     { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.12 },
     T.labels,
   );
+  const amounts = q(`${svg} .stat-amount`);
   q(`${svg} .stat-value`).forEach((el, i) => {
     const o = { v: 0 };
     tl.to(
       o,
       {
-        v: STATS[i].value,
+        v: 1,
         duration: T.labelDur,
         ease: "power1.out",
         onUpdate: () => {
-          el.textContent = fmtPct(o.v);
+          el.textContent = fmtShare(o.v * STATS[i].share);
+          amounts[i].textContent = fmtBn(o.v * STATS[i].amountBn);
         },
       },
       T.labels + i * 0.12,

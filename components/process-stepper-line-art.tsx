@@ -98,8 +98,8 @@ export function ProcessStepper({
       className={cn("relative w-full text-secondary", className)}
       style={{ height: `calc(100svh + ${(n - 1) * stepLength}svh)` }}
     >
-      <div className="sticky top-0 flex h-svh flex-col justify-center overflow-x-clip px-3 pt-20 pb-20 sm:px-5 sm:pt-14 sm:pb-[72px]">
-        <div className="mx-auto flex w-full max-w-[1080px] flex-col items-center">
+      <div className="sticky top-0 flex h-svh flex-col justify-center overflow-x-clip px-4 pt-20 pb-20 sm:px-5 sm:pt-14 sm:pb-[72px]">
+        <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center">
           <h2 className="max-w-[30em] text-center text-[clamp(22px,1.5vw+18px,40px)] leading-[1.15] font-light tracking-tight text-balance">
             {heading}{" "}
             <span className="text-muted-foreground">{headingMuted}</span>

@@ -3,6 +3,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ArrowRight, XIcon } from "lucide-react";
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 gsap.registerPlugin(useGSAP);
@@ -13,6 +14,41 @@ const getPanelWidth = () =>
     : Math.min(window.innerWidth * 0.5, 700);
 
 const MENU_ITEMS = ["Home", "About", "Service", "Report"];
+
+// TODO: point these at the real pages / profiles.
+const CONTACT_HREF = "#contact";
+const SECONDARY_LINKS = [
+  { label: "Education", href: "#education" },
+  { label: "Resources", href: "#resources" },
+  { label: "Locations", href: "#locations" },
+];
+const SOCIALS = [
+  { label: "LinkedIn", href: "#linkedin", icon: "/linkedin.svg" },
+  { label: "Instagram", href: "#instagram", icon: "/instagram.svg" },
+];
+
+/** Hover: the word rolls up and a copy rolls in from below. */
+function RollText({
+  children,
+  hoverClassName = "text-muted-foreground",
+}: {
+  children: string;
+  hoverClassName?: string;
+}) {
+  return (
+    <span className="relative block overflow-hidden">
+      <span className="block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:-translate-y-full motion-safe:group-focus-visible:-translate-y-full">
+        {children}
+      </span>
+      <span
+        aria-hidden="true"
+        className={`absolute inset-0 block translate-y-full ${hoverClassName} transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:translate-y-0 motion-safe:group-focus-visible:translate-y-0`}
+      >
+        {children}
+      </span>
+    </span>
+  );
+}
 
 export default function Header() {
   const [isScrollingDown, setIsScrollingDown] = useState(false);
@@ -193,10 +229,10 @@ export default function Header() {
       {/* Header */}
       <nav
         className={`fixed top-2 left-2 right-2 z-30 flex items-center justify-between
-          rounded-lg px-2.5 py-4 transition-colors duration-300
+          rounded-lg px-2.5 py-3 transition-colors duration-300
           ${isScrollingDown ? "bg-transparent" : "bg-foreground"}`}
       >
-        <h4 className="text-xl font-[400] text-secondary bg-primary px-1 rounded-[5px]">
+        <h4 className="text-xl font-[400] text-secondary bg-primary px-2 py-1 rounded-[5px]">
           theclimateguys
         </h4>
         <p className="text-base text-secondary mr-14">menu</p>
@@ -272,80 +308,79 @@ export default function Header() {
                 href={`#section-${index + 1}`}
                 data-menu-item
                 onClick={closeMenu}
-                className="text-[28px] text-secondary hover:text-muted-foreground transition-colors duration-300"
+                className="group flex items-center gap-3 text-[28px] text-secondary outline-none"
               >
-                {item}
+                <span className="font-mono text-xs text-muted-foreground transition-colors duration-300 group-hover:text-secondary">
+                  0{index + 1}
+                </span>
+                <RollText>{item}</RollText>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="size-5 -translate-x-2 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                />
               </a>
             ))}
           </nav>
 
           <div>
             {/* Links */}
-            <div className="grid grid-cols-3 m-4 text-secondary tracking-tighter text-sm">
-              <div className="flex-col col-span-1">
-                <div>Education</div>
-                <div>Resources</div>
-              </div>
-              <div className="col-span-1">
-                <a href="/">Locations</a>
-              </div>
+            <div className="m-4 flex items-end justify-between gap-4 text-sm tracking-tighter text-secondary">
+              <ul className="grid grid-cols-2 gap-x-10 gap-y-1">
+                {SECONDARY_LINKS.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      onClick={closeMenu}
+                      className="relative inline-block py-0.5 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:origin-left hover:after:scale-x-100 focus-visible:after:origin-left focus-visible:after:scale-x-100 outline-none"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
 
-              <div className="flex gap-2 col-span-1 items-end justify-end">
-                <a
-                  href="#instagram"
-                  aria-label="Instagram"
-                  className="flex h-12 w-12
-                  items-center justify-center rounded-full
-                  bg-background text-secondary
-                  transition-transform duration-300 hover:scale-95"
-                >
-                  {/* <Instagram className="h-7 w-7" /> */}L
-                </a>
-                <a
-                  href="#instagram"
-                  aria-label="Instagram"
-                  className="flex h-12 w-12
-                  items-center justify-center rounded-full
-                  bg-background text-secondary
-                  transition-transform duration-300 hover:scale-95"
-                >
-                  {/* <Instagram className="h-7 w-7" /> */}I
-                </a>
+              <div className="flex gap-2">
+                {SOCIALS.map((social) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    aria-label={social.label}
+                    className="group flex size-12 items-center justify-center rounded-full bg-background text-secondary transition-[background-color,translate] duration-300 hover:bg-secondary hover:text-primary focus-visible:bg-secondary focus-visible:text-primary motion-safe:hover:-translate-y-0.5 outline-none"
+                  >
+                    {/* The SVG is used as a mask so the icon takes the text colour. */}
+                    <span
+                      aria-hidden="true"
+                      className="size-5 bg-current transition-transform duration-300 [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain] motion-safe:group-hover:scale-110"
+                      style={{ maskImage: `url(${social.icon})` }}
+                    />
+                  </a>
+                ))}
               </div>
             </div>
 
-            {/* Image section */}
-            <div
+            {/* Contact card: lime card with the field photo along the bottom */}
+            <a
               data-menu-image
-              className="relative mt-0 mx-2 mb-2 flex
-            h-[30%] min-h-40 md:h-[32%] md:min-h-64
-            items-start justify-between overflow-hidden
-            rounded-[22px] md:rounded-[24px]
-            border border-foreground/80
-            bg-lime-300 p-5 md:p-6
-            text-secondary"
+              href={CONTACT_HREF}
+              onClick={closeMenu}
+              className="group relative mx-2 mb-2 flex h-[30%] min-h-40 items-start overflow-hidden rounded-[22px] border border-foreground/80 bg-primary p-5 text-secondary outline-none focus-visible:ring-2 focus-visible:ring-secondary md:h-[32%] md:min-h-64 md:rounded-[24px] md:p-6"
             >
-              {/* Contact heading */}
-              <span
-                className="relative z-10 text-3xl md:text-4xl
-            font-normal tracking-tight"
-              >
-                Contact
+              <Image
+                src="/sectors/climate.webp"
+                alt=""
+                fill
+                sizes="(min-width: 768px) 700px, 100vw"
+                className="object-cover object-[50%_42%] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-105 [mask-image:linear-gradient(to_bottom,transparent_0%,black_38%)]"
+              />
+
+              <span className="relative z-10 text-3xl font-normal tracking-tight md:text-4xl">
+                <RollText hoverClassName="text-secondary">Contact</RollText>
               </span>
 
-              {/* Arrow button */}
-              <button
-                type="button"
-                aria-label="Go to contact"
-                onClick={() => {
-                  closeMenu();
-                  window.location.href = "#contact";
-                }}
-                className="absolute bottom-5 right-5 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-background text-secondary transition-transform duration-300 hover:scale-95"
-              >
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
+              <span className="absolute right-5 bottom-5 z-10 flex size-12 items-center justify-center rounded-full bg-background text-secondary transition-colors duration-300 group-hover:bg-secondary group-hover:text-primary">
+                <ArrowRight className="size-4 transition-transform duration-300 motion-safe:group-hover:-rotate-45" />
+              </span>
+            </a>
           </div>
         </div>
       </div>

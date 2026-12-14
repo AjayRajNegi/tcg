@@ -4,6 +4,7 @@ import { useGSAP } from "@gsap/react";
 import createGlobe from "cobe";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
 import { useRef } from "react";
 import { INDIA_DOTS, INDIA_DOTS_SAMPLES } from "./india-dots";
 
@@ -35,59 +36,110 @@ const INDIA_DOT_SIZE = 0.013;
 const DOTS_PER_CARD = 0.2;
 const DOT_SEED = 1947;
 
+type Stat = { value: string; label: string };
+
 type Card = {
   /** Dot colour for this card (cobe RGB, 0–1). Card 1 keeps India's green. */
   color: RGB;
   eyebrow: string;
   title: string;
+  /** The headline number, split so the unit can sit smaller beside it. */
+  lead: { value: string; unit?: string; label: string; note: string };
+  stats: [Stat, Stat];
   body: string;
-  stats: [string, string][];
+  image: { src: string; alt: string };
+  source: string;
 };
 
+// Copy and figures: TCG reports, 2026 edition (see data.md).
+// Images marked "stand-in" are placeholders until the matching photo is added.
 const CARDS: Card[] = [
   {
     color: INDIA_COLOR,
-    eyebrow: "Focus region / India",
-    title: "One of the most climate-exposed economies on Earth.",
-    body: "Heatwaves, erratic monsoons and a long, low-lying coastline put more than a billion people on the front line. We help cities and companies see their risk clearly and act on it.",
+    eyebrow: "Climate adaptation",
+    title:
+      "600 million people need adaptation infrastructure. The build-out is starting.",
+    lead: {
+      value: "600",
+      unit: "Mn",
+      label: "Addressable population for water infrastructure",
+      note: "Indians facing high-to-extreme water stress.",
+    },
     stats: [
-      ["1.4B", "people"],
-      ["7,500 km", "of coastline"],
-      ["3rd", "largest emitter"],
+      { value: "46%", label: "Agricultural workforce" },
+      { value: "19.3%", label: "Wheat yield at risk by 2050" },
     ],
+    body: "46% of India’s workforce depends on agriculture, and the country’s food system, water grid and industrial corridors are all exposed to climate variability. That exposure is converting into adaptation spend: precision irrigation, water treatment and recycling, climate-resilient supply chains and industrial water security are already attracting private capital.",
+    image: {
+      src: "/sectors/climate.webp",
+      alt: "A paddy field in flower below hills, the crop most exposed to a shifting monsoon",
+    },
+    source: "TCG Water Tech Report 2026 · 2024",
   },
   {
     color: [0.93, 0.42, 0.08],
-    eyebrow: "Risk layer 01 / Extreme heat",
-    title: "Summers are getting longer, hotter and deadlier.",
-    body: "Heatwave days are rising across the northern plains and central India. We map where heat stress meets dense populations, outdoor work and fragile power grids.",
+    eyebrow: "Energy transition",
+    title: "A $100 Bn import bill is becoming a $100 Bn investment case.",
+    lead: {
+      value: "$100",
+      unit: "Bn",
+      label: "Annual import substitution opportunity",
+      note: "India’s average annual oil import bill.",
+    },
     stats: [
-      ["50°C", "recorded peaks"],
-      ["Apr–Jun", "heat season"],
-      ["~75%", "of workers exposed"],
+      { value: "88%", label: "Crude oil import share" },
+      { value: "100%", label: "Lithium import dependence" },
     ],
+    body: "India spends $100 Bn a year importing crude oil and is 100% import-dependent for lithium, cobalt and nickel. That exposure is driving one of the world’s most aggressive policy frameworks for fleet electrification, domestic battery manufacturing and critical-mineral recovery, backed by PLI incentives, mandatory blending targets and battery-waste EPR.",
+    image: {
+      src: "/sectors/emerging.webp",
+      alt: "Transmission towers carrying power across open country at sunset",
+    },
+    source: "TCG Mobility Report 2026 · 2025",
   },
   {
     color: [0.15, 0.45, 0.9],
-    eyebrow: "Risk layer 02 / Water & monsoon",
-    title: "Too much rain, then not enough.",
-    body: "A shifting monsoon brings floods and droughts to the same districts within a single year. We track rainfall, groundwater and reservoirs to show where supply is slipping.",
+    eyebrow: "The build-out",
+    title: "The transition is well advanced on capacity.",
+    lead: {
+      value: "54",
+      unit: "%",
+      label: "Non-fossil share of installed capacity",
+      note: "As of July 2026.",
+    },
     stats: [
-      ["~75%", "of rain in 4 months"],
-      ["18%", "of world population"],
-      ["4%", "of its fresh water"],
+      { value: "300.5 GW", label: "Non-fossil capacity, July 2026" },
+      { value: "500 GW", label: "Non-fossil capacity targeted for 2030" },
     ],
+    body: "More than half of India’s installed power capacity is now non-fossil, and the country ranks third in the world for installed renewables. The challenge has shifted from adding capacity to its composition, its integration and its financing.",
+    image: {
+      // Stand-in: replace with "Tower cranes over high-rise blocks under construction".
+      src: "/sectors/e-mobility.webp",
+      alt: "Tower cranes over high-rise blocks under construction",
+    },
+    source: "TCG Energy Report 2026 · Jul 2026",
   },
   {
     color: [0, 0.62, 0.6],
-    eyebrow: "Risk layer 03 / Coast & sea level",
-    title: "A long coastline facing a rising sea.",
-    body: "Cyclones are intensifying and the sea is creeping up along both coasts. We model flood exposure for ports, cities and farmland so planning can start now.",
+    eyebrow: "Where emissions sit",
+    title: "Coal still generates most of the power.",
+    lead: {
+      value: "74",
+      unit: "%",
+      label: "Coal’s share of power generation",
+      note: "Even as non-fossil capacity expands.",
+    },
     stats: [
-      ["13", "coastal states & UTs"],
-      ["2", "cyclone seasons a year"],
-      ["3", "megacities on the coast"],
+      { value: "12%", label: "Steel as a share of national CO2" },
+      { value: "8%", label: "Cement as a share of national GHG emissions" },
     ],
+    body: "Coal still generates most of the power even as non-fossil capacity expands. Steel runs on coal, cement carries process emissions that no fuel switch removes, and binding intensity targets have turned their decarbonisation into a compliance obligation.",
+    image: {
+      // Stand-in: replace with "Chimneys emitting at a coal-fired power station".
+      src: "/sectors/fintech.webp",
+      alt: "Chimneys emitting at a coal-fired power station beside its cooling plant",
+    },
+    source: "TCG Energy Report 2026 · 2026",
   },
 ];
 
@@ -389,14 +441,14 @@ export default function GlobeSection() {
             The Climate Guys
           </p>
           <h1 className="font-medium text-5xl leading-[0.95] tracking-tight md:text-7xl">
-            Climate action, measured from the ground up.
+            The world of climate technology
           </h1>
         </div>
 
         <div ref={secondaryRef} className="max-w-2xl">
-          <p className="text-lg text-muted-foreground leading-snug md:text-2xl">
-            We turn emissions, land and water data into decisions for the places
-            feeling the change first, starting with India.
+          <p className="text-lg text-muted-foreground md:text-xl tracking-tight">
+            <span className="text-3xl ">India, $11.32 B</span> of disclosed
+            institutional investment betweeen January 2024 and June 2026
           </p>
         </div>
       </div>
@@ -407,43 +459,87 @@ export default function GlobeSection() {
         data-toc="India Climate Overview"
         className="pointer-events-none absolute inset-0 z-20 flex items-end p-4 pb-20 md:items-center md:justify-end md:p-12"
       >
-        <div className="relative h-[min(58%,34rem)] w-full md:h-[78%] md:w-[38%] md:max-w-xl">
+        <div className="relative h-[min(62%,36rem)] w-full md:h-[80%] md:w-[40%] md:max-w-xl">
           {CARDS.map((card, i) => (
             <div
               key={card.eyebrow}
               ref={(el) => {
                 cardRefs.current[i] = el;
               }}
-              className="pointer-events-auto invisible absolute inset-0 flex flex-col gap-6 overflow-hidden rounded-3xl border border-border bg-foreground p-6 shadow-[0_30px_80px_-40px_rgb(0_0_0/0.35)] md:gap-8 md:p-10"
+              className="pointer-events-auto invisible absolute inset-0 flex flex-col overflow-hidden rounded-xl border border-border bg-foreground 
+              
+              "
+              // shadow-[0_30px_80px_-40px_rgb(0_0_0/0.35)]
             >
-              <div className="flex items-center gap-2 font-mono text-muted-foreground text-xs uppercase tracking-[0.2em]">
-                <span
-                  className="size-2 rounded-full"
-                  style={{ backgroundColor: toCss(card.color) }}
-                />
-                {card.eyebrow}
-              </div>
-
-              <div>
-                <h2 className="font-medium text-2xl leading-tight tracking-tight md:text-4xl">
+              <div className="px-5 pt-5 md:px-7 md:pt-7">
+                <p className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground uppercase tracking-[0.2em]">
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: toCss(card.color) }}
+                  />
+                  {card.eyebrow}
+                </p>
+                <h2 className="mt-3 text-balance font-light text-xl leading-tight tracking-tight md:text-[26px]">
                   {card.title}
                 </h2>
-                <p className="mt-4 text-muted-foreground text-sm leading-relaxed md:text-base">
-                  {card.body}
-                </p>
               </div>
 
-              <dl className="mt-auto grid grid-cols-3 gap-4 border-border border-t pt-6">
-                {card.stats.map(([value, label]) => (
-                  <div key={label}>
-                    <dt className="sr-only">{label}</dt>
-                    <dd className="font-medium text-xl md:text-2xl">{value}</dd>
-                    <dd className="text-muted-foreground text-xs md:text-sm">
-                      {label}
+              {/* Big number | what it means */}
+              <div className="mx-5 mt-4 grid grid-cols-[auto_1fr] border-border border-y md:mx-7 md:mt-5">
+                <p className="flex items-baseline gap-1.5 border-border border-r py-3 pr-4 md:py-4 md:pr-6">
+                  <span className="font-light text-[clamp(48px,5.5vw,84px)] leading-[0.85] tracking-tighter">
+                    {card.lead.value}
+                  </span>
+                  {card.lead.unit && (
+                    <span className="font-light text-lg md:text-2xl">
+                      {card.lead.unit}
+                    </span>
+                  )}
+                </p>
+                <div className="flex flex-col justify-center gap-1 py-3 pl-4 md:pl-6">
+                  <p className="text-sm leading-snug md:text-base">
+                    {card.lead.label}
+                  </p>
+                  <p className="text-muted-foreground text-xs leading-snug md:text-sm">
+                    {card.lead.note}
+                  </p>
+                </div>
+              </div>
+
+              {/* The section's other two figures */}
+              <dl className="mx-5 hidden grid-cols-2 divide-x divide-border border-border border-b md:mx-7 md:grid">
+                {card.stats.map((st) => (
+                  <div key={st.label} className="py-3 pr-4 [&+&]:pl-4">
+                    <dt className="sr-only">{st.label}</dt>
+                    <dd className="font-light text-2xl tracking-tight">
+                      {st.value}
+                    </dd>
+                    <dd className="text-muted-foreground text-xs leading-snug">
+                      {st.label}
                     </dd>
                   </div>
                 ))}
               </dl>
+
+              {/* Photo filling the rest of the card, with the copy over it */}
+              <div className="relative m-2 mt-4 min-h-0 flex-1 overflow-hidden rounded-lg md:m-3 md:mt-5">
+                <Image
+                  src={card.image.src}
+                  alt={card.image.alt}
+                  fill
+                  sizes="(min-width: 768px) 36vw, 100vw"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/45 to-black/0" />
+                <div className="absolute inset-x-0 bottom-0 p-4 md:p-5">
+                  <p className="line-clamp-4 text-pretty text-[13px] text-white/90 leading-snug md:line-clamp-none md:text-sm">
+                    {card.body}
+                  </p>
+                  <p className="mt-2 font-mono text-[10px] text-white/60 uppercase tracking-wider">
+                    {card.source}
+                  </p>
+                </div>
+              </div>
             </div>
           ))}
         </div>

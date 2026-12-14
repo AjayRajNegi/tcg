@@ -20,9 +20,9 @@ export default function TopRounds() {
     <section
       id="top-rounds"
       data-toc="Top Rounds"
-      className="mx-auto my-20 w-full px-4 text-secondary md:px-0 "
+      className="mx-auto my-20 w-full px-4 text-secondary"
     >
-      <div className="max-w-[1300px] mx-auto p-6 md:p-10 bg-foreground  rounded-3xl lg:rounded-[2rem]">
+      <div className="max-w-[1200px] mx-auto p-6 md:p-10 bg-foreground  rounded-3xl lg:rounded-[2rem]">
         <span className="inline-flex items-center gap-2 rounded-md border border-black/15 px-3 py-1.5 font-mono text-xs tracking-widest uppercase">
           <Trophy className="size-3.5" strokeWidth={2.5} />
           Largest rounds

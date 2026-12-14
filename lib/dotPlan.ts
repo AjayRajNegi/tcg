@@ -20,9 +20,20 @@ export const COLORS = {
   muted: "#7f9ea6",
 };
 
+// Scene 2: how the capital splits. Shares drive the dot counts.
 export const STATS = [
-  { label: "Metro", value: 37, filled: 37, color: COLORS.bright },
-  { label: "Rural", value: 13, filled: 13, color: COLORS.brightAlt },
+  {
+    label: "Public markets",
+    amountBn: 5.63,
+    share: 49.7,
+    color: COLORS.bright,
+  },
+  {
+    label: "Private capital",
+    amountBn: 5.67,
+    share: 50.3,
+    color: COLORS.brightAlt,
+  },
 ];
 export const BRIGHT_FRACTION = 0.4; // share of map dots that light up on scroll
 export const CARD_VALUE = 11.5;
@@ -38,9 +49,12 @@ type LayoutConfig = {
     spacing: number;
     r: number;
     pad: number;
-    gap: number;
-    direction: "row" | "column";
+    /** cols × rows dots in all; filled column by column, public first. */
+    cols: number;
+    rows: number;
     labelGap: number;
+    /** Labels sit at the frame's edges, or this far in from the view's edges. */
+    labelInset?: number;
   };
   label: { w: number; h: number };
 };
@@ -53,11 +67,11 @@ export const LAYOUTS: Record<LayoutName, LayoutConfig> = {
       spacing: 38,
       r: 14,
       pad: 28,
-      gap: 40,
-      direction: "row",
+      cols: 20,
+      rows: 10,
       labelGap: 16,
     },
-    label: { w: 150, h: 64 },
+    label: { w: 150, h: 110 }, // room reserved above the field for the labels
   },
   tall: {
     view: { w: 600, h: 900 },
@@ -67,14 +81,14 @@ export const LAYOUTS: Record<LayoutName, LayoutConfig> = {
       spacing: 30,
       r: 11,
       pad: 20,
-      gap: 36,
-      direction: "column",
+      cols: 10,
+      rows: 20,
       labelGap: 12,
+      labelInset: 40,
     },
-    label: { w: 130, h: 56 },
+    label: { w: 130, h: 150 },
   },
 };
-const GRID_SIZE = 10;
 
 // --- helpers -----------------------------------------------------------------
 type Pt = { x: number; y: number };
@@ -152,30 +166,29 @@ export type Scene = {
   card: LayoutConfig["card"];
   label: LayoutConfig["label"];
   frames: Frame[];
-  labelPos: { x: number; y: number }[];
+  /** Bottom edge of each label; `align` says which side `x` is. */
+  labelPos: { x: number; y: number; align: "start" | "end" }[];
   gridR: number;
   dots: PlannedDot[];
 };
 
-function gridSlots(
-  frame: Frame,
-  g: LayoutConfig["grid"],
-  filled: number,
-  fillColor: string,
-) {
+// Column by column, so the first group fills the left side of the field.
+function gridSlots(frame: Frame, g: LayoutConfig["grid"], counts: number[]) {
   const x0 = frame.x + g.pad + g.r;
   const y0 = frame.y + g.pad + g.r;
-  const filledSlots: Slot[] = [];
-  const emptySlots: Slot[] = [];
-  for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
-    const s = {
-      x: x0 + (i % GRID_SIZE) * g.spacing,
-      y: y0 + Math.floor(i / GRID_SIZE) * g.spacing,
-    };
-    if (i < filled) filledSlots.push({ ...s, fill: fillColor });
-    else emptySlots.push({ ...s, fill: COLORS.empty });
+  const groups: Slot[][] = counts.map(() => []);
+  let group = 0;
+  let left = counts[0];
+  for (let i = 0; i < g.cols * g.rows; i++) {
+    while (left === 0 && group < counts.length - 1) left = counts[++group];
+    left--;
+    groups[group].push({
+      x: x0 + Math.floor(i / g.rows) * g.spacing,
+      y: y0 + (i % g.rows) * g.spacing,
+      fill: STATS[group].color,
+    });
   }
-  return { filledSlots, emptySlots };
+  return groups;
 }
 
 export function buildScene(layout: LayoutName): Scene {
@@ -208,67 +221,49 @@ export function buildScene(layout: LayoutName): Scene {
     d.litDelay = rand();
   });
 
-  // 3. Grid frames + slots. Side by side ("row") or stacked ("column").
+  // 3. One frame holding the whole field, with the labels above it.
   const g = L.grid;
-  const frameSize = (GRID_SIZE - 1) * g.spacing + 2 * g.r + 2 * g.pad;
-  const block =
-    g.direction === "row" ? frameSize : L.label.h + g.labelGap + frameSize; // one grid incl. label
-  const frames: Frame[] =
-    g.direction === "row"
-      ? [0, 1].map((i) => ({
-          x: (L.view.w - (2 * frameSize + g.gap)) / 2 + i * (frameSize + g.gap),
-          y:
-            (L.view.h - (L.label.h + g.labelGap + frameSize)) / 2 +
-            L.label.h +
-            g.labelGap,
-          w: frameSize,
-          h: frameSize,
-        }))
-      : [0, 1].map((i) => ({
-          x: (L.view.w - frameSize) / 2,
-          y:
-            (L.view.h - (2 * block + g.gap)) / 2 +
-            i * (block + g.gap) +
-            L.label.h +
-            g.labelGap,
-          w: frameSize,
-          h: frameSize,
-        }));
-  const labelPos = frames.map((f) => ({
-    x: f.x,
-    y: f.y - g.labelGap - L.label.h,
-  }));
-  const first = gridSlots(frames[0], g, STATS[0].filled, STATS[0].color);
-  const second = gridSlots(frames[1], g, STATS[1].filled, STATS[1].color);
+  const span = (n: number) => (n - 1) * g.spacing + 2 * g.r + 2 * g.pad;
+  const fw = span(g.cols);
+  const fh = span(g.rows);
+  const frame: Frame = {
+    x: (L.view.w - fw) / 2,
+    y: (L.view.h - (L.label.h + g.labelGap + fh)) / 2 + L.label.h + g.labelGap,
+    w: fw,
+    h: fh,
+  };
+  const frames = [frame];
+  const labelY = frame.y - g.labelGap;
+  const labelPos = [
+    { x: g.labelInset ?? frame.x, y: labelY, align: "start" as const },
+    {
+      x: g.labelInset ? L.view.w - g.labelInset : frame.x + frame.w,
+      y: labelY,
+      align: "end" as const,
+    },
+  ];
+  const total = g.cols * g.rows;
+  const publicCount = Math.round((total * STATS[0].share) / 100);
+  const [publicSlots, privateSlots] = gridSlots(frame, g, [
+    publicCount,
+    total - publicCount,
+  ]);
 
-  // 4. Who goes where. The map splits along the grids' axis:
-  //    first grid  (left / top)     <- lit dots (filled) + dim dots (empty) from the west / north
-  //    second grid (right / bottom) <- dim dots (filled turn muted teal) from the east / south
-  //    everything else fades out.
-  const axis = g.direction === "row" ? "x" : "y";
+  // 4. Who goes where: lit dots from the west become public markets (left),
+  //    dim dots from the east become private capital (right). The rest fade.
+  const axis = "x";
   const byAxis = (a: Pt, b: Pt) => a[axis] - b[axis];
   const lit = source.filter((d) => d.lit).sort(byAxis);
   const dim = source.filter((d) => !d.lit).sort(byAxis);
-  const dimForFirst = first.emptySlots.length;
-  const dimForSecond = second.filledSlots.length + second.emptySlots.length;
-  const dimSplit = Math.round(
-    (dim.length * dimForFirst) / (dimForFirst + dimForSecond),
-  );
-
   const litPick = pickSpread(
-    lit.slice(0, Math.ceil(lit.length / 2)),
-    first.filledSlots.length,
+    lit.slice(0, Math.ceil(lit.length * 0.6)),
+    publicSlots.length,
     rand,
   );
-  const firstDimPick = pickSpread(dim.slice(0, dimSplit), dimForFirst, rand);
-  const secondDimPick = pickSpread(dim.slice(dimSplit), dimForSecond, rand);
-  const secondFilledPick = pickSpread(
-    secondDimPick.picked,
-    second.filledSlots.length,
+  const dimPick = pickSpread(
+    dim.slice(Math.floor(dim.length * 0.4)),
+    privateSlots.length,
     rand,
-  );
-  const secondEmptyDots = secondDimPick.picked.filter(
-    (d) => !secondFilledPick.picked.includes(d),
   );
 
   const lo = Math.min(...source.map((d) => d[axis]));
@@ -307,16 +302,10 @@ export function buildScene(layout: LayoutName): Scene {
     );
   };
 
-  place(litPick.picked, first.filledSlots);
-  place(firstDimPick.picked, first.emptySlots);
-  place(secondFilledPick.picked, second.filledSlots);
-  place(secondEmptyDots, second.emptySlots);
+  place(litPick.picked, publicSlots);
+  place(dimPick.picked, privateSlots);
 
-  const used = new Set<Src>([
-    ...litPick.picked,
-    ...firstDimPick.picked,
-    ...secondDimPick.picked,
-  ]);
+  const used = new Set<Src>([...litPick.picked, ...dimPick.picked]);
   source
     .filter((d) => !used.has(d))
     .forEach((d) =>
