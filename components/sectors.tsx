@@ -44,6 +44,7 @@ const SECTORS = [
 ];
 
 const PEEK_RATIO = 0.45; // how much of the previous card stays visible
+const MD = "(min-width: 768px)"; // below this, one full-width card at a time
 
 export default function Sectors() {
   const [active, setActive] = useState(0);
@@ -65,7 +66,10 @@ export default function Sectors() {
     const card = cards[index];
     if (!card) return 0;
     const prevCard = cards[index - 1];
-    const peek = prevCard ? prevCard.offsetWidth * PEEK_RATIO : 0;
+    const peek =
+      prevCard && window.matchMedia(MD).matches
+        ? prevCard.offsetWidth * PEEK_RATIO
+        : 0;
     return -card.offsetLeft + peek;
   };
 
@@ -146,7 +150,7 @@ export default function Sectors() {
         if (e.key === "ArrowLeft") prev();
         if (e.key === "ArrowRight") next();
       }}
-      className="relative mx-auto mb-20 w-[calc(100%-2rem)] max-w-[1200px] overflow-hidden rounded-[2rem] p-6 text-secondary outline-none md:p-14"
+      className="relative mx-auto mb-20 w-full max-w-[1200px] overflow-hidden rounded-[2rem] p-6 text-secondary outline-none md:p-14"
       id="sectors"
       data-toc="Sectors"
     >
@@ -251,13 +255,13 @@ export default function Sectors() {
                 <article
                   key={s.title}
                   onClick={() => setActive(i)}
-                  className="sector-card relative h-[25rem] w-[52%] shrink-0 cursor-pointer overflow-hidden rounded-3xl"
+                  className="sector-card relative h-[25rem] w-full shrink-0 md:w-[52%] cursor-pointer overflow-hidden rounded-3xl"
                 >
                   <Image
                     src={s.image}
                     alt={s.title}
                     fill
-                    sizes="(min-width: 768px) 40vw, 80vw"
+                    sizes="(min-width: 768px) 40vw, 90vw"
                     className="card-img object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
